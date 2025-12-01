@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#00695C</color>
+    <color name="primary_variant">#004D40</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <color name="secondary">#FFB300</color>
+    <color name="secondary_variant">#FF8F00</color>
+    <color name="on_secondary">#000000</color>
+
+    <color name="background">#FAF9F6</color>
+    <color name="surface">#FFFFFF</color>
+
+    <color name="chart_1">#EF5350</color> <color name="chart_2">#42A5F5</color> <color name="chart_3">#66BB6A</color> <color name="chart_4">#FFCA28</color> <color name="chart_5">#AB47BC</color> <color name="chart_6">#8D6E63</color> </resources>

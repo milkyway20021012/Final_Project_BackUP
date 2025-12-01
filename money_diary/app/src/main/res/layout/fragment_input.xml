@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FAF9F6">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/headerContainer"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:background="@color/primary">
+
+                <ImageView
+                    android:id="@+id/btnMenu"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@android:drawable/ic_menu_sort_by_size"
+                    android:padding="12dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginStart="16dp"
+                    app:tint="#FFFFFF"/>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|top"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@drawable/bg_rounded_nav"
+                    android:backgroundTint="#FFFFFF"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:gravity="center_vertical"
+                    android:alpha="0.9">
+                    <TextView
+                        android:id="@+id/tvCoins"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="💰 0"
+                        android:textColor="#FFB300"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/lottiePet"
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_gravity="center_horizontal|bottom"
+                    android:layout_marginBottom="20dp"
+                    app:lottie_rawRes="@raw/pet_cat"
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true"/>
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="-30dp"
+                android:paddingHorizontal="24dp"
+                android:paddingBottom="100dp"> <androidx.cardview.widget.CardView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="6dp">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleGroup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="true"
+                    app:checkedButton="@id/btnTypeExpense">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTypeExpense"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:text="支出"
+                        android:textColor="@color/selector_toggle_text"
+                        android:backgroundTint="@color/selector_toggle_bg"
+                        app:cornerRadius="24dp"
+                        app:strokeWidth="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:minWidth="100dp"
+                        android:minHeight="50dp"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTypeIncome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                        android:text="收入"
+                        android:textColor="@color/selector_toggle_text"
+                        android:backgroundTint="@color/selector_toggle_bg"
+                        app:cornerRadius="24dp"
+                        app:strokeWidth="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:minWidth="100dp"
+                        android:minHeight="50dp"/>
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="24dp"
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="#FFFFFF">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="24dp">
+
+                        <TextView
+                            android:id="@+id/tvBudgetStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="本月預算"
+                            android:textSize="12sp"
+                            android:gravity="end"
+                            android:layout_marginBottom="4dp"/>
+                        <ProgressBar
+                            android:id="@+id/progressBarBudget"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressTint="#009688"
+                            android:backgroundTint="#E0E0E0"
+                            android:layout_marginBottom="24dp"/>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="金額"
+                            android:textSize="12sp"
+                            android:textColor="#999999"
+                            android:gravity="center"/>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:layout_marginBottom="24dp">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="$"
+                                android:textSize="32sp"
+                                android:textStyle="bold"
+                                android:textColor="#00695C"
+                                android:layout_marginEnd="8dp"/>
+                            <EditText
+                                android:id="@+id/etAmount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@null"
+                                android:hint="0"
+                                android:inputType="number"
+                                android:textSize="56sp"
+                                android:textStyle="bold"
+                                android:textColor="#333333"
+                                android:minWidth="100dp"
+                                android:gravity="center"/>
+                        </LinearLayout>
+
+                        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#F0F0F0" android:layout_marginBottom="16dp"/>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="快速選擇地點"
+                            android:textSize="12sp"
+                            android:textColor="#999999"
+                            android:layout_marginBottom="8dp"/>
+
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:scrollbars="none"
+                            android:layout_marginBottom="12dp">
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipGroupLocation"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:singleSelection="true">
+                                <com.google.android.material.chip.Chip android:id="@+id/chip711" style="@style/CustomChipStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7-11" />
+                                <com.google.android.material.chip.Chip android:id="@+id/chipFamily" style="@style/CustomChipStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="全家" />
+                                <com.google.android.material.chip.Chip android:id="@+id/chipPxMart" style="@style/CustomChipStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="全聯" />
+                                <com.google.android.material.chip.Chip android:id="@+id/chipHome" style="@style/CustomChipStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="家裡" />
+                                <com.google.android.material.chip.Chip android:id="@+id/chipSchool" style="@style/CustomChipStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="學校" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </HorizontalScrollView>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginBottom="24dp">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                                app:boxCornerRadiusTopStart="12dp"
+                                app:boxCornerRadiusTopEnd="12dp"
+                                app:boxCornerRadiusBottomStart="12dp"
+                                app:boxCornerRadiusBottomEnd="12dp">
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etLocation"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:hint="手動輸入或按定位"/>
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnGps"
+                                android:layout_width="52dp"
+                                android:layout_height="52dp"
+                                android:layout_marginStart="8dp"
+                                style="@style/Widget.MaterialComponents.Button.Icon"
+                                app:icon="@android:drawable/ic_menu_mylocation"
+                                app:iconGravity="textStart"
+                                app:iconPadding="0dp"
+                                android:padding="0dp"
+                                app:cornerRadius="12dp"
+                                app:backgroundTint="#E0F2F1"
+                                app:iconTint="#00695C"
+                                android:elevation="0dp"/>
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="選擇分類"
+                            android:textSize="12sp"
+                            android:textColor="#999999"
+                            android:layout_marginBottom="12dp"/>
+                        <GridLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:columnCount="4"
+                            android:rowCount="1">
+
+                            <LinearLayout
+                                android:id="@+id/btnFood"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="4dp">
+                                <ImageView
+                                    android:layout_width="64dp"
+                                    android:layout_height="64dp"
+                                    android:background="@drawable/bg_circle_category"
+                                    android:padding="16dp"
+                                    android:src="@drawable/ic_food"
+                                    app:tint="#555555"/>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="餐飲"
+                                    android:textSize="12sp"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/btnTransport"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="4dp">
+                                <ImageView
+                                    android:layout_width="64dp"
+                                    android:layout_height="64dp"
+                                    android:background="@drawable/bg_circle_category"
+                                    android:padding="16dp"
+                                    android:src="@drawable/ic_transport"
+                                    app:tint="#555555"/>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="交通"
+                                    android:textSize="12sp"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/btnEntertainment"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="4dp">
+                                <ImageView
+                                    android:layout_width="64dp"
+                                    android:layout_height="64dp"
+                                    android:background="@drawable/bg_circle_category"
+                                    android:padding="16dp"
+                                    android:src="@drawable/ic_entertainment"
+                                    app:tint="#555555"/>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="娛樂"
+                                    android:textSize="12sp"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/btnOther"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:padding="4dp">
+                                <ImageView
+                                    android:layout_width="64dp"
+                                    android:layout_height="64dp"
+                                    android:background="@drawable/bg_circle_category"
+                                    android:padding="16dp"
+                                    android:src="@drawable/ic_other"
+                                    app:tint="#555555"/>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="其他"
+                                    android:textSize="12sp"/>
+                            </LinearLayout>
+                        </GridLayout>
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSave"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginTop="24dp"
+                    android:text="記帳並賺金幣"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="30dp"
+                    app:backgroundTint="#009688"
+                    android:elevation="8dp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/lottieSuccess"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_gravity="center"
+        android:visibility="gone"
+        app:lottie_rawRes="@raw/anim_success"
+        app:lottie_loop="false"
+        app:lottie_speed="1.5"/>
+
+</FrameLayout>
