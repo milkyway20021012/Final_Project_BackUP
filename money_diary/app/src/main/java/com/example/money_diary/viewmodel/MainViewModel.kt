@@ -27,6 +27,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // [新增] 篩選後的「紀錄列表」(給報表用 - List<Record>)
     private val _filteredRecords = MutableLiveData<List<ExpenseRecord>>()
     val filteredRecords: LiveData<List<ExpenseRecord>> = _filteredRecords
+    // [新增] 趨勢圖數據 LiveData (Map<日期字串, 金額>)
+    private val _trendStats = MutableLiveData<Map<String, Int>>()
+    val trendStats: LiveData<Map<String, Int>> = _trendStats
 
     init {
         val expenseDao = ExpenseDatabase.getDatabase(application).expenseDao()
@@ -97,15 +100,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // 從資料庫撈取該區間資料
             val records = repository.getRecordsByDateRange(startTime, endTime)
 
-            // 1. 更新給「報表頁」的列表數據
+            // 1. 列表數據 (不變)
             _filteredRecords.postValue(records)
 
-            // 2. 更新給「統計頁」的圖表數據 (只統計支出 type==0)
+            // 2. 圓餅圖數據 (不變)
             val statsMap = records.filter { it.type == 0 }
                 .groupBy { it.category }
                 .mapValues { entry -> entry.value.sumOf { it.amount } }
-
             _filteredStats.postValue(statsMap)
+
+            // 3. [新增] 折線圖數據 (依照日期分組)
+            val dateFormat = java.text.SimpleDateFormat("MM/dd", java.util.Locale.getDefault())
+
+            val trendMap = records.filter { it.type == 0 } // 只看支出
+                .groupBy { dateFormat.format(java.util.Date(it.timestamp)) } // 轉成 "12/01" 格式當 Key
+                .mapValues { entry -> entry.value.sumOf { it.amount } }
+                .toSortedMap() // 依照日期排序
+
+            _trendStats.postValue(trendMap)
         }
     }
 
@@ -121,4 +133,5 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun calculateCurrentMonthStats() {
         loadRecordsByMode(TimeMode.MONTH)
     }
+
 }
