@@ -69,57 +69,59 @@
                 android:orientation="vertical"
                 android:layout_marginTop="-30dp"
                 android:paddingHorizontal="24dp"
-                android:paddingBottom="100dp"> <androidx.cardview.widget.CardView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="6dp">
+                android:paddingBottom="100dp">
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/toggleGroup"
+                <androidx.cardview.widget.CardView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:singleSelection="true"
-                    app:selectionRequired="true"
-                    app:checkedButton="@id/btnTypeExpense">
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginBottom="16dp"
+                    app:cardCornerRadius="24dp"
+                    app:cardElevation="6dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnTypeExpense"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/toggleGroup"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-                        android:text="支出"
-                        android:textColor="@color/selector_toggle_text"
-                        android:backgroundTint="@color/selector_toggle_bg"
-                        app:cornerRadius="24dp"
-                        app:strokeWidth="0dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:insetLeft="0dp"
-                        android:insetRight="0dp"
-                        android:minWidth="100dp"
-                        android:minHeight="50dp"/>
+                        app:singleSelection="true"
+                        app:selectionRequired="true"
+                        app:checkedButton="@id/btnTypeExpense">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnTypeIncome"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-                        android:text="收入"
-                        android:textColor="@color/selector_toggle_text"
-                        android:backgroundTint="@color/selector_toggle_bg"
-                        app:cornerRadius="24dp"
-                        app:strokeWidth="0dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:insetLeft="0dp"
-                        android:insetRight="0dp"
-                        android:minWidth="100dp"
-                        android:minHeight="50dp"/>
-                </com.google.android.material.button.MaterialButtonToggleGroup>
-            </androidx.cardview.widget.CardView>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTypeExpense"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                            android:text="支出"
+                            android:textColor="@color/selector_toggle_text"
+                            android:backgroundTint="@color/selector_toggle_bg"
+                            app:cornerRadius="24dp"
+                            app:strokeWidth="0dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:insetLeft="0dp"
+                            android:insetRight="0dp"
+                            android:minWidth="100dp"
+                            android:minHeight="50dp"/>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTypeIncome"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                            android:text="收入"
+                            android:textColor="@color/selector_toggle_text"
+                            android:backgroundTint="@color/selector_toggle_bg"
+                            app:cornerRadius="24dp"
+                            app:strokeWidth="0dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:insetLeft="0dp"
+                            android:insetRight="0dp"
+                            android:minWidth="100dp"
+                            android:minHeight="50dp"/>
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                </androidx.cardview.widget.CardView>
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
@@ -196,7 +198,6 @@
                             android:textSize="12sp"
                             android:textColor="#999999"
                             android:layout_marginBottom="8dp"/>
-
                         <HorizontalScrollView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -230,12 +231,13 @@
                                 app:boxCornerRadiusTopStart="12dp"
                                 app:boxCornerRadiusTopEnd="12dp"
                                 app:boxCornerRadiusBottomStart="12dp"
-                                app:boxCornerRadiusBottomEnd="12dp">
+                                app:boxCornerRadiusBottomEnd="12dp"
+                                app:boxStrokeColor="#E0E0E0">
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/etLocation"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:hint="手動輸入或按定位"/>
+                                    android:hint="手動輸入或按按鈕"/>
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <com.google.android.material.button.MaterialButton
@@ -251,6 +253,21 @@
                                 app:cornerRadius="12dp"
                                 app:backgroundTint="#E0F2F1"
                                 app:iconTint="#00695C"
+                                android:elevation="0dp"/>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnVoice"
+                                android:layout_width="52dp"
+                                android:layout_height="52dp"
+                                android:layout_marginStart="4dp"
+                                style="@style/Widget.MaterialComponents.Button.Icon"
+                                app:icon="@android:drawable/ic_btn_speak_now"
+                                app:iconGravity="textStart"
+                                app:iconPadding="0dp"
+                                android:padding="0dp"
+                                app:cornerRadius="12dp"
+                                app:backgroundTint="#FFF3E0"
+                                app:iconTint="#FF9800"
                                 android:elevation="0dp"/>
                         </LinearLayout>
 

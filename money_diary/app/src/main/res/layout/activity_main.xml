@@ -38,7 +38,20 @@
         android:layout_height="match_parent"
         android:layout_gravity="start"
         android:fitsSystemWindows="true"
+
         app:headerLayout="@layout/nav_header"
-        app:menu="@menu/drawer_menu" />
+        app:menu="@menu/drawer_menu"
+
+        android:background="#FFFFFF"
+
+        app:itemShapeAppearanceOverlay="@style/ShapeAppearance.MaterialComponents.MediumComponent"
+        app:itemShapeFillColor="@color/selector_chip_bg"
+        app:itemBackground="@drawable/selector_nav_item_bg"
+
+        app:itemIconTint="@color/selector_nav_item_text"
+        app:itemTextColor="@color/selector_nav_item_text"
+
+        app:itemHorizontalPadding="24dp"
+        app:itemIconPadding="16dp"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>

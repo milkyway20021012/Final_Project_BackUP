@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.location.Geocoder
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -49,9 +50,9 @@ class InputFragment : Fragment() {
     private lateinit var chipGroupLocation: ChipGroup
     private lateinit var btnSave: MaterialButton
     private lateinit var btnGps: Button
+    private lateinit var btnVoice: Button // [新增] 語音按鈕
 
     private lateinit var toggleGroup: MaterialButtonToggleGroup
-    // [新增] 為了改顏色，獨立綁定這兩個按鈕
     private lateinit var btnTypeExpense: MaterialButton
     private lateinit var btnTypeIncome: MaterialButton
 
@@ -67,6 +68,7 @@ class InputFragment : Fragment() {
     private lateinit var btnEntertainment: LinearLayout
     private lateinit var btnOther: LinearLayout
 
+    // GPS 權限請求
     private val requestLocationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
@@ -74,6 +76,22 @@ class InputFragment : Fragment() {
             getCurrentLocation()
         } else {
             Toast.makeText(context, "請允許定位權限才能自動填寫地址", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // [新增] 語音辨識啟動器
+    private val voiceLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val data = result.data
+            // 取得語音辨識結果
+            val results = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            if (!results.isNullOrEmpty()) {
+                val spokenText = results[0]
+                etLocation.setText(spokenText) // 填入輸入框
+                Toast.makeText(context, "語音輸入：$spokenText", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -96,6 +114,7 @@ class InputFragment : Fragment() {
         setupBudgetMonitor()
         setupSaveButton()
         setupGpsButton()
+        setupVoiceButton() // [新增]
 
         updateCoinDisplay()
         updatePetDisplay()
@@ -117,7 +136,6 @@ class InputFragment : Fragment() {
         super.onResume()
         updateCoinDisplay()
         updatePetDisplay()
-        // 每次回來都換色
         updateThemeColor()
     }
 
@@ -128,9 +146,9 @@ class InputFragment : Fragment() {
         chipGroupLocation = view.findViewById(R.id.chipGroupLocation)
         btnSave = view.findViewById(R.id.btnSave)
         btnGps = view.findViewById(R.id.btnGps)
+        btnVoice = view.findViewById(R.id.btnVoice) // [新增]
 
         toggleGroup = view.findViewById(R.id.toggleGroup)
-        // [新增] 綁定收支按鈕
         btnTypeExpense = view.findViewById(R.id.btnTypeExpense)
         btnTypeIncome = view.findViewById(R.id.btnTypeIncome)
 
@@ -146,55 +164,50 @@ class InputFragment : Fragment() {
         lottieSuccess = view.findViewById(R.id.lottieSuccess)
     }
 
-    // [修改] 根據寵物 ID 換主題色 (包含收支按鈕)
     private fun updateThemeColor() {
         val petId = CoinManager.getCurrentPet(requireContext())
 
         val colorRes = when(petId) {
-            "pet_dog" -> "#00ACC1"    // 狗狗: 青色
-            "pet_rabbit" -> "#AB47BC" // 兔子: 紫色
-            "pet_dragon" -> "#D84315" // 巨龍: 深紅
-            else -> "#00695C"         // 貓咪: 墨綠
+            "pet_dog" -> "#00ACC1"
+            "pet_rabbit" -> "#AB47BC"
+            "pet_dragon" -> "#D84315"
+            else -> "#00695C"
         }
 
         val themeColor = Color.parseColor(colorRes)
-        val grayColor = Color.parseColor("#F5F5F5") // 未選中的灰色底
+        val grayColor = Color.parseColor("#F5F5F5")
 
-        // 1. Header 背景 & 狀態列 & 記帳按鈕
         headerContainer.setBackgroundColor(themeColor)
         requireActivity().window.statusBarColor = themeColor
         btnSave.backgroundTintList = ColorStateList.valueOf(themeColor)
 
-        // 2. [新增] 動態產生收支按鈕的顏色狀態 (ColorStateList)
-        // 定義狀態：選中 (Checked) vs 未選中
-        val states = arrayOf(
-            intArrayOf(android.R.attr.state_checked), // 選中狀態
-            intArrayOf(-android.R.attr.state_checked) // 未選中狀態
-        )
-
-        // 背景色邏輯：選中=主題色，未選中=灰色
-        val bgColors = intArrayOf(
-            themeColor,
-            grayColor
-        )
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf(-android.R.attr.state_checked))
+        val bgColors = intArrayOf(themeColor, grayColor)
         val bgStateList = ColorStateList(states, bgColors)
-
-        // 文字色邏輯：選中=白色，未選中=主題色 (這樣才看得到字)
-        val textColors = intArrayOf(
-            Color.WHITE,
-            themeColor
-        )
+        val textColors = intArrayOf(Color.WHITE, themeColor)
         val textStateList = ColorStateList(states, textColors)
 
-        // 套用到按鈕
         btnTypeExpense.backgroundTintList = bgStateList
         btnTypeExpense.setTextColor(textStateList)
-
         btnTypeIncome.backgroundTintList = bgStateList
         btnTypeIncome.setTextColor(textStateList)
+    }
 
-        // 3. (選用) 也可以順便把分類按鈕選中時的顏色改成主題色
-        // 這需要修改 selectCategory 裡的邏輯，這裡暫時維持黃色
+    // [新增] 語音按鈕邏輯
+    private fun setupVoiceButton() {
+        btnVoice.setOnClickListener {
+            // 建立語音辨識意圖
+            val intent = android.content.Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "請說出地點名稱...")
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-TW") // 設定繁體中文
+
+            try {
+                voiceLauncher.launch(intent)
+            } catch (e: Exception) {
+                Toast.makeText(context, "您的裝置不支援語音輸入", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupGpsButton() {

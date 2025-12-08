@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.example.money_diary.data.CoinManager
 import com.example.money_diary.view.InputFragment
 import com.example.money_diary.view.ReportFragment
 import com.example.money_diary.view.ShopFragment
@@ -32,22 +35,24 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
+    // 側邊欄變數
     lateinit var drawerLayout: DrawerLayout
-    private lateinit var viewModel: MainViewModel // [新增] 需要 ViewModel 拿資料
 
-    // [新增] 匯出檔案的啟動器
+    // ViewModel (用於匯出資料)
+    private lateinit var viewModel: MainViewModel
+
+    // [功能] 匯出 CSV 的啟動器
     private val exportCsvLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("text/csv") // 指定檔案類型
+        ActivityResultContracts.CreateDocument("text/csv")
     ) { uri ->
         if (uri != null) {
-            // 使用者選好位置了，開始寫入
             exportDataToUri(uri)
         } else {
             Toast.makeText(this, "取消匯出", Toast.LENGTH_SHORT).show()
         }
     }
 
-    // 權限請求 (每日提醒用)
+    // [功能] 請求通知權限的啟動器 (Android 13+)
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
@@ -62,86 +67,44 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // [新增] 初始化 ViewModel
+        // 初始化 ViewModel
         viewModel = ViewModelProvider(this)[MainViewModel::class.java]
 
+        // 1. 設定側邊欄
         setupDrawer()
+
+        // 2. 設定底部導覽列
         setupBottomNavigation()
 
+        // 3. 預設顯示記帳頁
         if (savedInstanceState == null) {
             loadFragment(InputFragment())
         }
 
+        // 4. 檢查並設定每日提醒
         checkNotificationPermission()
     }
 
-    // --- 核心功能：匯出邏輯 ---
-    private fun startExportProcess() {
-        // 1. 取得當前時間當作檔名
-        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.getDefault()).format(Date())
-        val fileName = "MoneyDiary_Backup_$timeStamp.csv"
-
-        // 2. 啟動系統檔案建立器 (讓使用者選位置)
-        exportCsvLauncher.launch(fileName)
+    // 當 Activity 恢復時 (例如從設定頁回來)，更新側邊欄的寵物資訊
+    override fun onResume() {
+        super.onResume()
+        updateDrawerHeader()
     }
 
-    private fun exportDataToUri(uri: android.net.Uri) {
-        // 1. 從 ViewModel 取得最新資料
-        // 注意：這裡直接拿 allRecords 的值，如果資料量超大建議用 Coroutine，但期末作業這樣夠了
-        val records = viewModel.allRecords.value
-
-        if (records.isNullOrEmpty()) {
-            Toast.makeText(this, "目前沒有資料可匯出", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        try {
-            // 2. 開啟輸出串流
-            contentResolver.openOutputStream(uri)?.use { outputStream ->
-                val writer = BufferedWriter(OutputStreamWriter(outputStream, Charsets.UTF_8))
-
-                // [關鍵] 加入 BOM (Byte Order Mark)，讓 Excel 能正確顯示中文，不然會變亂碼
-                writer.write("\uFEFF")
-
-                // 3. 寫入標題列
-                writer.write("日期,時間,分類,類型,金額,地點\n")
-
-                // 4. 寫入每一筆資料
-                val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault())
-                val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-                for (record in records) {
-                    val date = Date(record.timestamp)
-                    val dateStr = dateFormat.format(date)
-                    val timeStr = timeFormat.format(date)
-                    val typeStr = if (record.type == 0) "支出" else "收入"
-
-                    // 組合 CSV 字串 (例如: 2023/12/01,12:00,餐飲,支出,100,7-11)
-                    val line = "$dateStr,$timeStr,${record.category},$typeStr,${record.amount},${record.location}\n"
-                    writer.write(line)
-                }
-
-                writer.flush()
-                writer.close()
-                Toast.makeText(this, "匯出成功！已儲存至手機", Toast.LENGTH_LONG).show()
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "匯出失敗：${e.message}", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    // --- 設定側邊欄 (Sidebar) ---
+    // --- 設定側邊欄邏輯 ---
     private fun setupDrawer() {
         drawerLayout = findViewById(R.id.drawer_layout)
         val navView = findViewById<NavigationView>(R.id.nav_view)
+
+        // 初始化 Header 資訊
+        updateDrawerHeader()
 
         navView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.nav_profile -> Toast.makeText(this, "個人檔案 (功能開發中)", Toast.LENGTH_SHORT).show()
                 R.id.nav_theme -> Toast.makeText(this, "更換主題 (功能開發中)", Toast.LENGTH_SHORT).show()
 
-                // [修改] 綁定備份按鈕 -> 執行匯出
+                // [功能] 備份資料 -> 執行匯出
                 R.id.nav_backup -> {
                     startExportProcess()
                 }
@@ -152,6 +115,28 @@ class MainActivity : AppCompatActivity() {
             drawerLayout.closeDrawers()
             true
         }
+    }
+
+    // [功能] 更新側邊欄 Header 的寵物與稱號
+    private fun updateDrawerHeader() {
+        val navView = findViewById<NavigationView>(R.id.nav_view) ?: return
+        val headerView = navView.getHeaderView(0)
+        val imgPet = headerView.findViewById<ImageView>(R.id.imgNavHeaderPet)
+        val tvDesc = headerView.findViewById<TextView>(R.id.tvAppDesc)
+
+        // 讀取當前寵物
+        val currentPet = CoinManager.getCurrentPet(this)
+
+        // 根據寵物更換圖片與稱號
+        val (iconRes, title) = when(currentPet) {
+            "pet_dragon" -> Pair(R.drawable.ic_entertainment, "Lv.99 馴龍高手") // 這裡暫時用內建圖示代替，若有大頭貼資源可更換
+            "pet_rabbit" -> Pair(R.drawable.ic_entertainment, "Lv.20 月兔搗藥")
+            "pet_dog" -> Pair(R.drawable.ic_entertainment, "Lv.10 忠誠夥伴")
+            else -> Pair(R.drawable.ic_entertainment, "Lv.5 貓咪鏟屎官")
+        }
+
+        // imgPet.setImageResource(iconRes) // 如果你有寵物大頭貼圖檔可解開這行
+        tvDesc.text = title
     }
 
     // --- 設定底部導覽列 ---
@@ -179,10 +164,12 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    // 公開函式：給 Fragment 呼叫以開啟側邊欄
     fun openDrawer() {
         drawerLayout.openDrawer(GravityCompat.START)
     }
 
+    // --- 通知權限檢查 ---
     private fun checkNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
@@ -205,6 +192,50 @@ class MainActivity : AppCompatActivity() {
             )
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    // --- 匯出 CSV 邏輯 ---
+    private fun startExportProcess() {
+        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.getDefault()).format(Date())
+        val fileName = "MoneyDiary_Backup_$timeStamp.csv"
+        exportCsvLauncher.launch(fileName)
+    }
+
+    private fun exportDataToUri(uri: android.net.Uri) {
+        val records = viewModel.allRecords.value
+
+        if (records.isNullOrEmpty()) {
+            Toast.makeText(this, "目前沒有資料可匯出", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
+            contentResolver.openOutputStream(uri)?.use { outputStream ->
+                val writer = BufferedWriter(OutputStreamWriter(outputStream, Charsets.UTF_8))
+                writer.write("\uFEFF") // BOM for Excel
+                writer.write("日期,時間,分類,類型,金額,地點\n")
+
+                val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault())
+                val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+
+                for (record in records) {
+                    val date = Date(record.timestamp)
+                    val dateStr = dateFormat.format(date)
+                    val timeStr = timeFormat.format(date)
+                    val typeStr = if (record.type == 0) "支出" else "收入"
+
+                    val line = "$dateStr,$timeStr,${record.category},$typeStr,${record.amount},${record.location}\n"
+                    writer.write(line)
+                }
+
+                writer.flush()
+                writer.close()
+                Toast.makeText(this, "匯出成功！", Toast.LENGTH_LONG).show()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "匯出失敗：${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }
